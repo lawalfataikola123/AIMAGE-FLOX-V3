@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base href="https://websim.generativeimagine.com/">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>AppL-M-Age - Hyperrealistic Photo Generation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6C63FF;
+            --secondary-color: #FF6584;
+            --background-color: #0F172A;
+            --text-color: #E2E8F0;
+            --accent-color: #4ADE80;
+            --hover-color: #5753D9;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 95%;
+            margin: 0 auto;
+            padding: 2rem 0;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .input-container {
+            display: flex;
+            margin-bottom: 1.5rem;
+            gap: 0.5rem;
+        }
+        
+        #prompt-input {
+            flex-grow: 1;
+            padding: 0.8rem 1rem;
+            font-size: 1rem;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 5px;
+            background-color: rgba(255,255,255,0.1);
+            color: var(--text-color);
+            transition: border-color 0.3s ease;
+        }
+        
+        #prompt-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        #generate-btn {
+            padding: 0.8rem 1.5rem;
+            font-size: 1rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        #generate-btn:hover {
+            background-color: var(--hover-color);
+        }
+        
+        .ai-selector {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1rem;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .ai-option {
+            background-color: rgba(255,255,255,0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .ai-option.active {
+            background-color: var(--accent-color);
+            color: var(--background-color);
+        }
+        
+        .options-container {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .option {
+            background-color: rgba(255,255,255,0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .option:hover, 
+        .option.active {
+            background-color: var(--accent-color);
+            color: var(--background-color);
+        }
+        
+        .controls-container {
+            margin-bottom: 1.5rem;
+        }
+        
+        .slider-container {
+            margin-bottom: 1rem;
+        }
+        
+        .slider-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            margin: 0.5rem 0;
+        }
+        
+        .resolution-display {
+            text-align: center;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: var(--accent-color);
+        }
+        
+        #result {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            justify-content: center;
+        }
+        
+        .image-container {
+            position: relative;
+            aspect-ratio: 1;
+            background-color: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .generated-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .image-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: rgba(15, 23, 42, 0.7);
+            padding: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        
+        .download-btn,
+        .share-btn {
+            background-color: var(--accent-color);
+            color: var(--background-color);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: opacity 0.3s ease;
+        }
+        
+        .download-btn:hover,
+        .share-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .loading {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            margin-top: 2rem;
+            flex-direction: column;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--primary-color);
+            border-top: 5px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        .loading-text {
+            margin-top: 1rem;
+            font-size: 1.2rem;
+            color: var(--accent-color);
+        }
+        
+        .popup {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+        
+        .popup-content {
+            background-color: var(--background-color);
+            margin: 15% auto;
+            padding: 2rem;
+            border: 1px solid var(--accent-color);
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+        
+        .popup-content h2 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .popup-content p {
+            margin-bottom: 1rem;
+        }
+        
+        #close-popup {
+            background-color: var(--accent-color);
+            color: var(--background-color);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 1rem;
+            transition: opacity 0.3s ease;
+        }
+        
+        #close-popup:hover {
+            opacity: 0.9;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                width: 90%;
+                padding: 1rem 0;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .tagline {
+                font-size: 1rem;
+            }
+            
+            .popup-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AppL-M-Age</h1>
+            <p class="tagline">Hyperrealistic Photo Generation</p>
+        </header>
+
+        <div class="input-container">
+            <input type="text" id="prompt-input" placeholder="Describe your vision..." aria-label="Image description">
+            <button id="generate-btn" aria-label="Generate images">Generate</button>
+        </div>
+
+        <div class="ai-selector" role="radiogroup" aria-label="AI Model Selection">
+            <div class="ai-option active" data-ai="omnigen" role="radio" aria-checked="true" tabindex="0">OmniGen AI</div>
+            <div class="ai-option" data-ai="midjourney" role="radio" aria-checked="false" tabindex="0">Midjourney</div>
+            <div class="ai-option" data-ai="dalle3" role="radio" aria-checked="false" tabindex="0">DALL-E 3</div>
+            <div class="ai-option" data-ai="leonardo" role="radio" aria-checked="false" tabindex="0">Leonardo AI</div>
+            <div class="ai-option" data-ai="firefly" role="radio" aria-checked="false" tabindex="0">Adobe Firefly</div>
+            <div class="ai-option" data-ai="chatgpt4" role="radio" aria-checked="false" tabindex="0">ChatGPT-4 Image</div>
+            <div class="ai-option" data-ai="fluxai" role="radio" aria-checked="false" tabindex="0">Flux AI</div>
+        </div>
+
+        <div class="resolution-display" aria-live="polite">Current Resolution: 4096x4096</div>
+
+        <div class="controls-container">
+            <div class="slider-container">
+                <label class="slider-label" for="realism-slider">Realism Level</label>
+                <input type="range" id="realism-slider" min="0" max="100" value="80" aria-label="Realism level">
+            </div>
+
+            <div class="slider-container">
+                <label class="slider-label" for="line-thickness">Line Thickness</label>
+                <input type="range" id="line-thickness" min="1" max="10" value="1" aria-label="Line thickness">
+            </div>
+        </div>
+
+        <div class="options-container" role="radiogroup" aria-label="Style Selection">
+            <div class="option active" data-style="hyperrealistic" role="radio" aria-checked="true" tabindex="0">Hyperrealistic</div>
+            <div class="option" data-style="nature" role="radio" aria-checked="false" tabindex="0">Natural</div>
+            <div class="option" data-style="candid" role="radio" aria-checked="false" tabindex="0">Candid</div>
+            <div class="option" data-style="imperfect" role="radio" aria-checked="false" tabindex="0">Imperfect</div>
+            <div class="option" data-style="atmospheric" role="radio" aria-checked="false" tabindex="0">Atmospheric</div>
+            <div class="option" data-style="adult-coloring" role="radio" aria-checked="false" tabindex="0">Adult Coloring Book</div>
+            <div class="option" data-style="kids-coloring" role="radio" aria-checked="false" tabindex="0">Kids Coloring Book</div>
+            <div class="option" data-style="line-drawing" role="radio" aria-checked="false" tabindex="0">Line Drawing Only</div>
+            <div class="option" data-style="grayscale" role="radio" aria-checked="false" tabindex="0">Grayscale</div>
+            <div class="option" data-style="outline" role="radio" aria-checked="false" tabindex="0">Outline Only</div>
+        </div>
+
+        <div class="loading" role="status" aria-live="polite">
+            <div class="spinner" aria-hidden="true"></div>
+            <div class="loading-text">Generating hyperrealistic images...</div>
+        </div>
+
+        <div id="result" role="region" aria-label="Generated images"></div>
+    </div>
+
+    <div id="popup" class="popup" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+        <div class="popup-content">
+            <h2 id="popup-title">AppL-M-Age</h2>
+            <p>Thank you for using AppL-M-Age, an app created for those who dare to imagine.</p>
+            <p>If you find this app to be a valuable tool or asset and would like to see more like this, the creator Deserius Arte would appreciate your support for continued app development.</p>
+            <p>Donations can be sent via CashApp to:</p>
+            <p><strong>$HustlerAnomalies</strong></p>
+            <p>Thank you for your support. Let your imagination guide you to your desired destination.</p>
+            <button id="close-popup" aria-label="Close popup">Close</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tensorflow/3.18.0/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/universal-sentence-encoder"></script>
+    <script>
+        const promptInput = document.getElementById('prompt-input');
+        const generateBtn = document.getElementById('generate-btn');
+        const loading = document.querySelector('.loading');
+        const result = document.getElementById('result');
+        const options = document.querySelectorAll('.option');
+        const aiOptions = document.querySelectorAll('.ai-option');
+        const resolutionDisplay = document.querySelector('.resolution-display');
+        const realismSlider = document.getElementById('realism-slider');
+        const popup = document.getElementById('popup');
+        const closePopup = document.getElementById('close-popup');
+        const lineThickness = document.getElementById('line-thickness');
+
+        let model;
+        let selectedStyle = 'hyperrealistic';
+        let selectedAI = 'omnigen';
+        let realismLevel = 80;
+
+        // Initialize TensorFlow model
+        async function loadModel() {
+            try {
+                model = await use.load();
+                console.log('Model initialized successfully');
+            } catch (error) {
+                console.error('Error loading model:', error);
+            }
+        }
+
+        loadModel();
+
+        // Style selection
+        options.forEach(option => {
+            option.addEventListener('click', () => {
+                options.forEach(opt => {
+                    opt.classList.remove('active');
+                    opt.setAttribute('aria-checked', 'false');
+                });
+                option.classList.add('active');
+                option.setAttribute('aria-checked', 'true');
+                selectedStyle = option.dataset.style;
+            });
+
+            option.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    option.click();
+                }
+            });
+        });
+
+        // AI model selection
+        aiOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                aiOptions.forEach(opt => {
+                    opt.classList.remove('active');
+                    opt.setAttribute('aria-checked', 'false');
+                });
+                option.classList.add('active');
+                option.setAttribute('aria-checked', 'true');
+                selectedAI = option.dataset.ai;
+                updateResolutionDisplay();
+            });
+
+            option.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    option.click();
+                }
+            });
+        });
+
+        // Realism level control
+        realismSlider.addEventListener('input', (e) => {
+            realismLevel = e.target.value;
+        });
+
+        // Popup control
+        closePopup.addEventListener('click', () => {
+            popup.style.display = 'none';
+        });
+
+        // Update resolution display based on selected AI
+        function updateResolutionDisplay() {
+            const resolutions = {
+                omnigen: '4096x4096',
+                midjourney: '2048x2048',
+                dalle3: '2048x2048',
+                leonardo: '2048x2048',
+                firefly: '2048x2048',
+                chatgpt4: '2048x2048',
+                fluxai: '2048x2048'
+            };
+            
+            const resolution = resolutions[selectedAI] || '1024x1024';
+            resolutionDisplay.textContent = `Current Resolution: ${resolution}`;
+        }
+
+        // Generate images
+        generateBtn.addEventListener('click', async () => {
+            const prompt = promptInput.value.trim();
+            if (!prompt) {
+                alert('Please enter a description for your image.');
+                return;
+            }
+
+            loading.style.display = 'flex';
+            result.innerHTML = '';
+            popup.style.display = 'block';
+
+            // Show placeholder images
+            for (let i = 0; i < 4; i++) {
+                const placeholderContainer = document.createElement('div');
+                placeholderContainer.className = 'image-container';
+                placeholderContainer.innerHTML = '<div class="placeholder-image"></div>';
+                result.appendChild(placeholderContainer);
+            }
+
+            try {
+                const embeddings = await model.embed([prompt]);
+                const promptVector = embeddings.arraySync()[0];
+                const focusedPrompt = `Create an image focusing exclusively on: ${prompt}. Do not include any elements not explicitly mentioned.`;
+                const images = await generateImages(promptVector, selectedStyle, selectedAI, realismLevel, focusedPrompt);
+
+                result.innerHTML = '';
+
+                images.forEach(imageUrl => {
+                    const imageContainer = document.createElement('div');
+                    imageContainer.className = 'image-container';
+                    imageContainer.innerHTML = `
+                        <img src="${imageUrl}" alt="${prompt}" class="generated-image">
+                        <div class="image-overlay">
+                            <button class="download-btn" aria-label="Download image">Download</button>
+                            <button class="share-btn" aria-label="Share image">Share</button>
+                        </div>
+                    `;
+
+                    const downloadBtn = imageContainer.querySelector('.download-btn');
+                    const shareBtn = imageContainer.querySelector('.share-btn');
+
+                    downloadBtn.addEventListener('click', () => downloadImage(imageUrl, prompt));
+                    shareBtn.addEventListener('click', () => shareImage(imageUrl, prompt));
+
+                    result.appendChild(imageContainer);
+                });
+
+            } catch (error) {
+                console.error('Error generating images:', error);
+                alert('An error occurred while generating images. Please try again.');
+            } finally {
+                loading.style.display = 'none';
+            }
+        });
+
+        // Generate images function
+        async function generateImages(promptVector, style, ai, realismLevel, focusedPrompt) {
+            const imageCount = 4;
+            const images = [];
+            const resolutions = {
+                omnigen: '4096x4096',
+                midjourney: '2048x2048',
+                dalle3: '2048x2048',
+                leonardo: '2048x2048',
+                firefly: '2048x2048',
+                chatgpt4: '2048x2048',
+                fluxai: '2048x2048'
+            };
+
+            const resolution = resolutions[ai] || '1024x1024';
+            const mainSubject = promptInput.value.split(' ').slice(0, 3).join(' ');
+            const lineThicknessValue = lineThickness.value;
+
+            for (let i = 0; i < imageCount; i++) {
+                const seed = Math.floor(Math.random() * 1000000);
+                const params = new URLSearchParams({
+                    style: style.toLowerCase(),
+                    lineThickness: lineThicknessValue,
+                    ai: ai.toLowerCase(),
+                    realism: realismLevel,
+                    focus: `focus on ${mainSubject}`,
+                    sig: seed
+                });
+
+                const imageUrl = `https://source.unsplash.com/random/${resolution}?${params.toString()}`;
+                images.push(imageUrl);
+
+                await new Promise(resolve => setTimeout(resolve, Math.random() * 500 + 500));
+            }
+
+            return images;
+        }
+
+        // Download image function
+        function downloadImage(imageUrl, prompt) {
+            const link = document.createElement('a');
+            link.href = imageUrl;
+            link.download = `appL_m_age_${prompt.replace(/\s+/g, '_')}.jpg`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Share image function
+        function shareImage(imageUrl, prompt) {
+            const shareText = `Check out this AI-generated image by AppL-M-Age: "${prompt}"`;
+            const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(imageUrl)}`;
+            window.open(shareUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        // Initialize resolution display
+        updateResolutionDisplay();
+
+        // Keyboard accessibility
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && popup.style.display === 'block') {
+                popup.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
